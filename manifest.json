@@ -1,0 +1,27 @@
+{
+  "name": "QRウケツケ｜保護者のQR受付",
+  "short_name": "QRウケツケ",
+  "description": "入学年度ごとに名簿（組・番・氏名）を貼りつけると、生徒名を組みこんだ保護者用QRカードを学級ごとにA4で印刷できます（毎回同じカードを使える）。QRには学校だけが知っている鍵で署名を入れるので、偽物のQRは「認証できません」になります。行事",
+  "id": "/qr-uketsuke/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0f766e",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
