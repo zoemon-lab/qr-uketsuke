@@ -417,7 +417,10 @@ async function tick(){const v=$('#vid');if(!v||busy||v.readyState<2)return;busy=
  if(txt)await handleCode(txt)}finally{busy=false}}
 // ---- 画面：受付
 function counts(e){const T=S.students.filter(s=>grade(s.y)>=1&&grade(s.y)<=9);const done=Object.keys(e?.checks||{}).length;const ppl=Object.values(e?.checks||{}).reduce((a,c)=>a+(+c.n||1),0);return {tot:T.length,done,ppl}}
-function vScan(){const e=curEv();const c=counts(e);const q=S.q.trim();const hits=q?S.students.filter(s=>(s.name+s.kana+clsName(s)+s.id).replace(/\s/g,'').includes(q.replace(/\s/g,''))).slice(0,8):[];
+function hitHTML(){const e=curEv();const q=S.q.trim();const hits=q?S.students.filter(s=>(s.name+s.kana+clsName(s)+s.id).replace(/\s/g,'').includes(q.replace(/\s/g,''))).slice(0,8):[];return hits.map(s=>{const ck=e?.checks[s.id];return `<div class="hit"><span>${esc(fullName(s))}</span>${ck?`<span class="small muted">受付済み ${hm(ck.t)}</span>`:`<button class="btn sm main" data-man="${s.id}">受付</button>`}</div>`}).join('')}
+// 結果の所だけ書きかえる（入力らんを作り直すと、かな漢字の変換がとぎれるため）
+function upHit(){const h=$('#hl');if(h)h.innerHTML=hitHTML()}
+function vScan(){const e=curEv();const c=counts(e);
  $('#main').innerHTML=`<div class="card"><div class="row"><span class="b">行事</span><select class="inp" id="evSel" style="width:auto;min-width:200px">${S.events.length?S.events.map(x=>`<option value="${x.id}" ${x.id===S.ev?'selected':''}>${esc(x.date)} ${esc(x.name)}</option>`).join(''):'<option value="">（まだありません）</option>'}</select><button class="btn sm main" data-act="newEv">＋ 行事をつくる</button>${e?`<label class="ck"><input type="checkbox" id="askN" ${S.askN?'checked':''}> 人数も記録する</label>`:''}<span class="sep"></span><span class="small muted">この端末：${esc(S.dev)}</span></div></div>
  ${S.students.length?'':'<div class="warnbox">まだ名簿がありません。「名簿」タブで生徒を入れて、「カード印刷」でQRカードを配ってください。</div>'}
  <div class="sc"><div><div class="cam">${stream?'<video id="vid" muted></video><div class="frame"></div>':`<div class="off"><div style="font-size:44px">📷</div><button class="btn main" data-act="camOn" style="font-size:18px">カメラで読みとる</button><div class="small" style="opacity:.8">QRカードを枠の中に入れてください</div></div>`}</div>
@@ -426,7 +429,7 @@ function vScan(){const e=curEv();const c=counts(e);const q=S.q.trim();const hits
   ${LAST.kind==='ok'&&S.askN&&e?.checks[LAST.sid]?`<div class="row ppl" style="justify-content:center;margin-top:8px"><span>人数</span>${[1,2,3,4].map(n=>`<button class="btn ${e.checks[LAST.sid].n===n?'main':'ghost'}" data-ppl="${n}">${n}${n===4?'+':''}</button>`).join('')}</div>`:''}
   ${LAST.kind==='ok'?'<div class="row" style="justify-content:center;margin-top:6px"><button class="btn sm ghost" data-act="undo">取り消す</button></div>':''}
   <div class="cnt" style="margin-top:10px"><div><div class="small muted">受付済み</div><b>${c.done}</b> / ${c.tot}人</div><div><div class="small muted">受付率</div><b>${c.tot?Math.round(c.done/c.tot*100):0}</b>%</div>${S.askN?`<div><div class="small muted">来校人数</div><b>${c.ppl}</b>人</div>`:''}</div>
-  <div class="card" style="margin-top:10px"><h3 style="margin-top:0">カードを忘れた人（名前でさがす）</h3><input class="inp w100" id="q" value="${esc(S.q)}" placeholder="名前・ふりがな・組でさがす">${hits.map(s=>{const ck=e?.checks[s.id];return `<div class="hit"><span>${esc(fullName(s))}</span>${ck?`<span class="small muted">受付済み ${hm(ck.t)}</span>`:`<button class="btn sm main" data-man="${s.id}">受付</button>`}</div>`}).join('')}</div></div></div>`;
+  <div class="card" style="margin-top:10px"><h3 style="margin-top:0">カードを忘れた人（名前でさがす）</h3><input class="inp w100" id="q" value="${esc(S.q)}" placeholder="名前・ふりがな・組でさがす"><div id="hl">${hitHTML()}</div></div></div></div>`;
  if(stream){const v=$('#vid');v.srcObject=stream;v.play().catch(()=>{})}}
 // ---- 画面：状況
 function vStat(){const e=curEv();if(!e){$('#main').innerHTML='<div class="card"><p class="muted">行事がありません。「受付」タブでつくってください。</p></div>';return}
@@ -493,7 +496,7 @@ document.addEventListener('click',e=>{const t=e.target;const q=s=>t.closest(s);l
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.ed){const [id,f]=t.dataset.ed.split(',');const s=S.students.find(x=>x.id===id);if(s){s[f]=t.value.trim();save()}return}
  const m={evSel:()=>{S.ev=t.value;LAST={kind:''}},askN:()=>S.askN=t.checked,scn:()=>S.school.name=t.value,dev:()=>S.dev=t.value||'受付1',note:()=>S.note=t.value,addY:()=>S.pY=+t.value};if(m[t.id]){m[t.id]();save();render()}});
-document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const b=$('#q');b.focus();b.setSelectionRange(p,p)}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;upHit()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='wedge'&&e.key==='Enter'){const v=e.target.value;e.target.value='';handleCode(v)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)camStop()});
 $('#logo').onclick=()=>{S.tab='scan';render()};
